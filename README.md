@@ -57,55 +57,81 @@ npm run typecheck  # type-check only
 
 ## Deployment with Docker & Portainer
 
-You can deploy **BlindDate** using Docker or Portainer stacks. The container runs internally on port `3000`, so you can bind any random host port (e.g. `38472:3000` or `${HOST_PORT}:3000`).
+You can deploy **BlindDate** using Docker or Portainer stacks. The container runs internally on port `3000`, so you can map any random host port (e.g., `38472:3000` or `${HOST_PORT}:3000`).
 
-### 1. Portainer Stack (Recommended)
+---
 
-1. Open **Portainer** → **Stacks** → **Add stack**.
-2. Select **Repository** or **Web editor**.
-3. Paste the following stack configuration:
+### Option A: Deploy via Portainer Git Repository (Recommended — Automatic Build)
 
-```yaml
-version: "3.8"
+If your Portainer instance can access your Git server (GitHub / GitLab / local Gitea):
 
-services:
-  blinddate:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: blinddate
-    ports:
-      - "${HOST_PORT:-38472}:3000" # Map a random host port to internal port 3000
-    environment:
-      - NODE_ENV=production
-      - PUBLIC_BASE_URL=https://your-domain.com # Public URL so kie.ai can fetch temp photos
-      - KIE_API_KEY=your_kie_key
-      - KIE_IMAGE_MODEL=flux-kontext-pro
-      - GEMINI_API_KEY=your_gemini_key
-      - EVOLUTION_BASE_URL=http://your-evolution-api:8080
-      - EVOLUTION_API_KEY=your_evolution_key
-      - EVOLUTION_INSTANCE=your_instance_name
-      - ADMIN_PASSWORD=your_secure_admin_password
-    volumes:
-      - private-data:/app/private # Persistent volume for KYC data & profiles
-    restart: unless-stopped
+1. **Push this project** to your Git repository (e.g. `https://github.com/your-user/BlindDate`).
+2. Open **Portainer** → **Stacks** → **Add stack**.
+3. Select **Repository**.
+4. Set **Repository URL**: `https://github.com/your-user/BlindDate` (and authentication if private).
+5. Set **Compose path**: `docker-compose.yml`.
+6. Add environment variables under **Environment variables** (or rely on Portainer env section).
+7. Click **Deploy the stack**. Portainer will clone the code, build the `Dockerfile`, and run the container.
 
-volumes:
-  private-data:
-```
+---
 
-4. Configure your environment variables in the Portainer UI stack environment section.
-5. Click **Deploy the stack**.
+### Option B: Deploy via Portainer Web Editor (Pre-built Docker Image)
 
-### 2. Docker CLI
+If using the **Web Editor** on a remote Portainer server without copying the source files to that server manually, pre-build and push the image first:
 
-To build and run directly via Docker CLI using a random/custom host port (e.g., `38472`):
+1. **Build & Push image on your machine:**
+   ```bash
+   docker build -t your-registry/blinddate:latest .
+   docker push your-registry/blinddate:latest
+   ```
+
+2. **In Portainer Web Editor:** Create a stack with this YAML (uses `image:` instead of building on the server):
+
+   ```yaml
+   version: "3.8"
+
+   services:
+     blinddate:
+       image: your-registry/blinddate:latest # Pre-built image from registry
+       container_name: blinddate
+       ports:
+         - "38472:3000" # Map any random host port (e.g. 38472) to container port 3000
+       environment:
+         - NODE_ENV=production
+         - PUBLIC_BASE_URL=https://your-domain.com
+         - KIE_API_KEY=your_kie_key
+         - KIE_IMAGE_MODEL=flux-kontext-pro
+         - GEMINI_API_KEY=your_gemini_key
+         - EVOLUTION_BASE_URL=http://your-evolution-api:8080
+         - EVOLUTION_API_KEY=your_evolution_key
+         - EVOLUTION_INSTANCE=your_instance_name
+         - ADMIN_PASSWORD=your_secure_admin_password
+       volumes:
+         - private-data:/app/private # Persistent storage for KYC data & profiles
+       restart: unless-stopped
+
+   volumes:
+     private-data:
+   ```
+
+3. Click **Deploy the stack**.
+
+---
+
+### Option C: Transfer Files to Server + Local Docker CLI
+
+If you prefer copying source files directly to your server:
 
 ```bash
-# Build the Docker image
-docker build -t blinddate .
+# 1. Copy project to your server
+scp -r ./BlindDate user@your-server-ip:/opt/blinddate
 
-# Run with random host port mapping
+# 2. SSH into your server
+ssh user@your-server-ip
+cd /opt/blinddate
+
+# 3. Build & Run with random host port mapping (e.g. 38472)
+docker build -t blinddate .
 docker run -d \
   --name blinddate \
   -p 38472:3000 \
