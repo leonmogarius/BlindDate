@@ -1,0 +1,28 @@
+# Run:   cp .env.example .env.local  (fill in keys)  &&  docker compose up --build -d
+# View:  http://localhost:3000
+#
+# Notes:
+#  - `private-data` is a named volume so KYC data survives container restarts.
+#  - Your Evolution API lives on the LAN at 10.10.1.16. Bridge containers can
+#    usually reach LAN IPs via the host. If sends fail to connect, switch this
+#    service to `network_mode: host` (Linux) or add `extra_hosts`.
+#  - Set PUBLIC_BASE_URL in .env.local to your real public domain so kie.ai can
+#    fetch the temporarily-hosted photo (it cannot reach localhost).
+
+services:
+  blinddate:
+    build: .
+    container_name: blinddate
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      - NODE_ENV=production
+    volumes:
+      - private-data:/app/private
+    restart: unless-stopped
+
+volumes:
+  private-data:

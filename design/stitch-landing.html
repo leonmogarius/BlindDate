@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Blind Date at Bona Ventura Skybar</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#f5f0ec",
+                        "surface-container": "#f3ede9",
+                        "tertiary-container": "#c9a84b",
+                        "on-secondary-container": "#793429",
+                        "secondary-container": "#ffa08f",
+                        "error": "#ba1a1a",
+                        "secondary": "#93493c",
+                        "primary-fixed": "#ffd9de",
+                        "surface-bright": "#fef8f4",
+                        "on-error-container": "#93000a",
+                        "error-container": "#ffdad6",
+                        "secondary-fixed": "#ffdad4",
+                        "on-tertiary-fixed-variant": "#584400",
+                        "on-background": "#1d1b19",
+                        "inverse-surface": "#32302e",
+                        "surface": "#fef8f4",
+                        "primary": "#6f152f",
+                        "on-tertiary-fixed": "#241a00",
+                        "on-secondary-fixed-variant": "#763227",
+                        "on-secondary": "#ffffff",
+                        "background": "#fef8f4",
+                        "primary-fixed-dim": "#ffb2be",
+                        "on-surface-variant": "#554244",
+                        "surface-tint": "#a03b53",
+                        "inverse-primary": "#ffb2be",
+                        "tertiary": "#755b00",
+                        "surface-dim": "#ded9d5",
+                        "primary-container": "#8e2d45",
+                        "on-surface": "#1d1b19",
+                        "on-primary": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#ede7e3",
+                        "on-error": "#ffffff",
+                        "surface-variant": "#e7e1de",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#503d00",
+                        "on-primary-fixed-variant": "#81233c",
+                        "outline-variant": "#dbc0c3",
+                        "outline": "#887174",
+                        "surface-container-low": "#f8f2ef",
+                        "tertiary-fixed": "#ffe08f",
+                        "tertiary-fixed-dim": "#e6c363",
+                        "surface-container-highest": "#e7e1de",
+                        "on-primary-container": "#ffacba",
+                        "secondary-fixed-dim": "#ffb4a7",
+                        "on-primary-fixed": "#400014",
+                        "on-secondary-fixed": "#3c0703"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.5rem",
+                        "lg": "1rem",
+                        "xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "gutter": "24px",
+                        "base": "8px",
+                        "section-padding-desktop": "120px",
+                        "container-max": "1280px",
+                        "section-padding-mobile": "64px",
+                        "lg": "40px",
+                        "xs": "8px",
+                        "sm": "16px",
+                        "xl": "64px",
+                        "margin-desktop": "80px",
+                        "margin-mobile": "20px",
+                        "md": "24px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-sm": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "headline-sm": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "display-lg-mobile": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-md": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "500" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { background-color: #fef8f4; }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased overflow-x-hidden selection:bg-primary-container selection:text-on-primary-container">
+<header class="fixed top-0 w-full z-50 bg-surface/80 backdrop-blur-md dark:bg-surface-dim/80 shadow-sm transition-all duration-300" id="top-nav">
+<div class="flex justify-between items-center px-margin-mobile md:px-margin-desktop py-md w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined">nightlight</span>
+</div>
+<span class="font-display-lg text-display-lg-mobile md:text-headline-md font-bold text-primary dark:text-primary-fixed tracking-tight">Bona Ventura</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="bg-primary hover:bg-primary-container text-on-primary hover:text-on-primary-container font-label-md text-label-md px-6 py-2.5 rounded-xl shadow-sm transition-all active:scale-95 whitespace-nowrap">
+                Join Now
+            </button>
+</div>
+</div>
+</header>
+<main class="pt-[80px]">
+<!-- Hero Section (Updated to Deep Berry/Terracotta and Modern Font) -->
+<section class="relative bg-primary-container text-surface-container-lowest overflow-hidden py-section-padding-mobile md:py-section-padding-desktop min-h-[700px] flex items-center">
+<!-- Soft Warm Glow Background Effect -->
+<div class="absolute inset-0 pointer-events-none opacity-30" style="background: radial-gradient(circle at 50% 30%, #ffd9de 0%, transparent 70%);"></div>
+<div class="relative z-10 max-w-container-max mx-auto px-gutter w-full grid md:grid-cols-2 gap-12 items-center">
+<!-- Hero Content -->
+<div class="flex flex-col gap-6 md:gap-8 text-center md:text-left z-20">
+<span class="font-label-md text-label-md text-primary-fixed uppercase tracking-[0.2em] opacity-90">
+                    BONA VENTURA SKYBAR · TANJUNG PINANG
+                </span>
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg leading-tight">
+                    A beautiful new way to <span class="text-secondary-container italic">meet</span> someone.
+                </h1>
+<p class="font-body-lg text-body-lg text-surface-container-lowest/90 max-w-xl mx-auto md:mx-0">
+                    Experience an inviting evening of fine dining and meaningful conversation. Skip the apps and step into a warm, curated space designed for genuine human connection.
+                </p>
+<div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start mt-4">
+<button class="bg-secondary-container hover:bg-secondary text-on-secondary-container hover:text-on-secondary font-label-md text-label-md px-8 py-4 rounded-xl shadow-sm transition-all transform hover:-translate-y-1">
+                        Reserve your spot
+                    </button>
+<button class="border border-outline-variant hover:bg-surface-container-lowest/10 text-surface-container-lowest font-label-md text-label-md px-8 py-4 rounded-xl transition-colors">
+                        See how it works
+                    </button>
+</div>
+<div class="flex items-center justify-center md:justify-start gap-4 mt-8 pt-6 border-t border-surface-container-lowest/20 font-label-md text-label-md text-surface-container-lowest/70">
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">verified_user</span> Safe</span>
+<span>·</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">favorite</span> Warm</span>
+<span>·</span>
+<span class="flex items-center gap-1"><span class="material-symbols-outlined text-[18px]">visibility_off</span> Discreet</span>
+</div>
+</div>
+<!-- Hero Imagery Area -->
+<div class="relative h-[400px] md:h-[550px] hidden sm:block">
+<div class="absolute right-0 top-10 w-3/4 h-[80%] bg-cover bg-center rounded-xl border border-outline-variant/20 shadow-xl z-10" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA6EEsNrXcvmK8C1-l1bgueA54cZ1YqLG_sFYRjgZPFRo6B-CuINeDF2lnnIxBnASoyYqGXjSv0IHm1cOrlHVN-VOrlf-D2nw3Wk4eV3CAyOgcBno-Hk-MJkYM8aLS21SWNHF9mrkgJL4scQ13YcdXWxHk6oS_oSusYHFL-M3FJYtAIfOZqBwaeCJsbDhJsyMrjVQTE59qw29A2AdqLiHRsXM68PQ9macjpHTPu5d3NoTv1UmWbWT3m7J2_Rs1nlo90DIgbjNtVOKg')"></div>
+<div class="absolute left-0 bottom-0 w-2/3 h-[60%] bg-cover bg-center rounded-xl border border-outline-variant/20 shadow-xl z-20" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC0Eyj12y_9csRFZ-UKUudfBcszfhFU_YbNYUzF_2GAEuAaYz_5Lsg1OD8K7yb0RzOUBVBfqSElJ9l8DJ2aKqh5Qypp3jKcVPfg9NSBQ-bYX_1MGYMyFdNSpSOwVTkId2zFY9d0ceQI-NgYSP3V4IbzyuXrJrJegsNyipqh_uqRW_opBLOYBrUraDPQHNdsUa8TzV3BogZCC9aCUf7hxIVBNH0baqPMYh1OMxpNvIbpmQ6lmOYWXmVO6fQQ6jyHiXJvxfMQ7y6C0Bg')"></div>
+</div>
+</div>
+</section>
+<!-- Experience Section -->
+<section class="py-section-padding-mobile md:py-section-padding-desktop bg-surface relative">
+<div class="max-w-container-max mx-auto px-gutter">
+<div class="text-center mb-16">
+<span class="font-label-md text-label-md text-primary uppercase tracking-[0.2em]">The Experience</span>
+<h2 class="font-headline-md text-headline-md mt-4 text-on-surface">Why it's completely different.</h2>
+</div>
+<div class="grid md:grid-cols-3 gap-8">
+<!-- Card 1 -->
+<div class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col items-center text-center group hover:bg-surface-container transition-all">
+<div class="w-16 h-16 rounded-full bg-surface-bright mb-6 flex items-center justify-center border border-outline-variant/40 group-hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-container" style="font-variation-settings: 'FILL' 1;">restaurant</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-3 text-on-surface">Not an app — a real evening.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                        Leave the swiping behind. Enjoy a curated dining experience in a beautiful setting while actually getting to know someone face-to-face.
+                    </p>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col items-center text-center group hover:bg-surface-container transition-all md:-translate-y-6">
+<div class="w-16 h-16 rounded-full bg-surface-bright mb-6 flex items-center justify-center border border-outline-variant/40 group-hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-container" style="font-variation-settings: 'FILL' 1;">favorite</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-3 text-on-surface">Human connection first.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                        Profiles are thoughtfully introduced. Personality, shared values, and mutual intentions take center stage before the evening begins.
+                    </p>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-low p-8 rounded-xl border border-outline-variant/30 shadow-sm flex flex-col items-center text-center group hover:bg-surface-container transition-all">
+<div class="w-16 h-16 rounded-full bg-surface-bright mb-6 flex items-center justify-center border border-outline-variant/40 group-hover:bg-primary-fixed transition-colors">
+<span class="material-symbols-outlined text-primary group-hover:text-primary-container" style="font-variation-settings: 'FILL' 1;">hotel</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm mb-3 text-on-surface">A safe, welcoming space.</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                        Hosted exclusively at Bona Ventura Skybar. A secure, premium environment managed by warm hospitality professionals.
+                    </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Divider -->
+<div class="flex items-center justify-center py-8 bg-surface">
+<div class="w-24 h-px bg-outline-variant"></div>
+<div class="w-2 h-2 rotate-45 bg-primary mx-4"></div>
+<div class="w-24 h-px bg-outline-variant"></div>
+</div>
+</main>
+<footer class="bg-surface-container-highest dark:bg-surface-container-low w-full rounded-t-xl mt-12">
+<div class="flex flex-col md:flex-row justify-between items-center px-margin-mobile md:px-margin-desktop py-xl w-full max-w-container-max mx-auto">
+<div class="flex flex-col items-center md:items-start mb-8 md:mb-0">
+<span class="font-headline-sm text-headline-sm text-secondary dark:text-secondary-fixed mb-2">Bona Ventura Skybar</span>
+<p class="font-body-md text-body-md text-on-surface dark:text-on-surface-variant opacity-70">Tanjung Pinang, Kepulauan Riau</p>
+</div>
+<div class="flex flex-col items-center md:items-end gap-6">
+<nav class="flex flex-wrap justify-center md:justify-end gap-x-8 gap-y-4">
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary underline underline-offset-4 transition-all duration-200" href="#">Privacy Policy</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary underline underline-offset-4 transition-all duration-200" href="#">Terms of Service</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary underline underline-offset-4 transition-all duration-200" href="#">Safety Guidelines</a>
+<a class="font-body-md text-body-md text-on-surface-variant hover:text-primary underline underline-offset-4 transition-all duration-200" href="#">Contact Us</a>
+</nav>
+<div class="font-body-md text-body-md text-on-surface-variant opacity-60">
+                © 2024 Bona Ventura Skybar. All rights reserved.
+            </div>
+</div>
+</div>
+</footer>
+<script>
+    window.addEventListener('scroll', () => {
+        const nav = document.getElementById('top-nav');
+        if (window.scrollY > 20) {
+            nav.classList.add('shadow-md');
+        } else {
+            nav.classList.remove('shadow-md');
+        }
+    });
+</script>
+</body></html>

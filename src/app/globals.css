@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+/*
+  "Warm Connection" design system (Google Stitch) — Bona Ventura Blind Date.
+  Deep Berry primary, vibrant Coral accents, warm Gold chips, Cream/Blush
+  surfaces, Plus Jakarta Sans throughout. Soft tactile cards with berry-tinted
+  ambient shadows.
+  Tokens derived from the Stitch "Warm Connection" design system.
+*/
+@theme {
+  /* Surfaces */
+  --color-cream: #fef8f4;
+  --color-surface: #ffffff;
+  --color-surface-low: #f8f2ef;
+  --color-surface-alt: #f3ede9;
+  --color-surface-high: #ede7e3;
+  --color-blush: #fff0ee;
+
+  /* Brand — Berry (primary), Coral (secondary), Gold (tertiary) */
+  --color-berry: #8e2d45;
+  --color-berry-deep: #6f152f;
+  --color-coral: #e88d7d;
+  --color-coral-soft: #ffa08f;
+  --color-gold: #f4d06f;
+  --color-gold-deep: #c9a84b;
+  --color-gold-tint: #fbe9a0;
+
+  /* Ink / text */
+  --color-ink: #1d1b19;
+  --color-ink-soft: #554244;
+  --color-ink-muted: #887174;
+
+  /* Lines / misc */
+  --color-line: #dbc0c3;
+  --color-error: #ba1a1a;
+
+  /* Legacy aliases kept for the admin view (warm-mapped) */
+  --color-forest: #6f152f;
+  --color-forest-deep: #4a0e20;
+
+  /* Fonts — Plus Jakarta Sans for display + body */
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+
+  /* Motion */
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade-in: fade-in 0.9s ease-out both;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+:root {
+  --background: var(--color-cream);
+  --foreground: var(--color-ink);
+}
+
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Display headings: Plus Jakarta, bold, tight tracking */
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Deep berry hero/CTA band with warm coral + gold glow */
+.bg-berry-texture {
+  background-color: var(--color-berry-deep);
+  background-image:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--color-coral) 24%, transparent), transparent 46%),
+    radial-gradient(circle at 88% 100%, color-mix(in srgb, var(--color-berry) 55%, transparent), transparent 52%);
+}
+/* Legacy alias (admin) — same warm treatment */
+.bg-forest-texture {
+  background-color: var(--color-berry-deep);
+  background-image:
+    radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--color-coral) 24%, transparent), transparent 46%),
+    radial-gradient(circle at 88% 100%, color-mix(in srgb, var(--color-berry) 55%, transparent), transparent 52%);
+}
+
+/* Thin centered warm rule (gold→coral) */
+.warm-rule {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-gold) 60%, transparent),
+    color-mix(in srgb, var(--color-coral) 50%, transparent),
+    transparent
+  );
+}
+
+/* Shimmering gold text for a single accent word */
+.text-gold-gradient {
+  background: linear-gradient(100deg, var(--color-gold-deep), var(--color-gold), #fff3cf, var(--color-gold-deep));
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Soft berry-tinted ambient shadow for floating cards */
+.shadow-warm {
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--color-berry) 22%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

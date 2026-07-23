@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Bona Ventura Skybar - Registration</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-bright": "#fef8f4",
+                        "on-error-container": "#93000a",
+                        "secondary": "#93493c",
+                        "primary-fixed": "#ffd9de",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#793429",
+                        "secondary-container": "#ffa08f",
+                        "surface-container": "#f3ede9",
+                        "tertiary-container": "#c9a84b",
+                        "inverse-on-surface": "#f5f0ec",
+                        "surface-tint": "#a03b53",
+                        "on-surface-variant": "#554244",
+                        "on-secondary": "#ffffff",
+                        "primary-fixed-dim": "#ffb2be",
+                        "background": "#fef8f4",
+                        "primary": "#6f152f",
+                        "on-tertiary-fixed": "#241a00",
+                        "on-secondary-fixed-variant": "#763227",
+                        "inverse-surface": "#32302e",
+                        "surface": "#fef8f4",
+                        "on-tertiary-fixed-variant": "#584400",
+                        "on-background": "#1d1b19",
+                        "secondary-fixed": "#ffdad4",
+                        "error-container": "#ffdad6",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#503d00",
+                        "surface-container-high": "#ede7e3",
+                        "surface-variant": "#e7e1de",
+                        "on-error": "#ffffff",
+                        "on-tertiary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#8e2d45",
+                        "on-surface": "#1d1b19",
+                        "tertiary": "#755b00",
+                        "inverse-primary": "#ffb2be",
+                        "surface-dim": "#ded9d5",
+                        "secondary-fixed-dim": "#ffb4a7",
+                        "on-primary-container": "#ffacba",
+                        "on-secondary-fixed": "#3c0703",
+                        "on-primary-fixed": "#400014",
+                        "surface-container-highest": "#e7e1de",
+                        "tertiary-fixed-dim": "#e6c363",
+                        "tertiary-fixed": "#ffe08f",
+                        "surface-container-low": "#f8f2ef",
+                        "outline": "#887174",
+                        "outline-variant": "#dbc0c3",
+                        "on-primary-fixed-variant": "#81233c",
+                        "coral": "#ffa08f", // Secondary container as proxy for coral
+                        "blush": "#FFF0EE",
+                        "gold": "#F4D06F" // Direct addition as requested in prompt for active chip
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px",
+                        "card": "24px",
+                        "input": "8px"
+                    },
+                    "spacing": {
+                        "lg": "40px",
+                        "xs": "8px",
+                        "gutter": "20px",
+                        "sm": "16px",
+                        "xl": "64px",
+                        "md": "24px",
+                        "margin-mobile": "20px",
+                        "base": "4px",
+                        "margin-desktop": "80px"
+                    },
+                    "fontFamily": {
+                        "body-lg": ["Plus Jakarta Sans"],
+                        "display-lg": ["Plus Jakarta Sans"],
+                        "label-sm": ["Plus Jakarta Sans"],
+                        "headline-md": ["Plus Jakarta Sans"],
+                        "label-md": ["Plus Jakarta Sans"],
+                        "headline-sm": ["Plus Jakarta Sans"],
+                        "body-md": ["Plus Jakarta Sans"],
+                        "display-lg-mobile": ["Plus Jakarta Sans"]
+                    },
+                    "fontSize": {
+                        "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "500"}],
+                        "headline-md": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600"}],
+                        "headline-sm": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "display-lg-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    },
+                    "boxShadow": {
+                        "ambient-berry": "0 8px 30px rgba(111, 21, 47, 0.08)",
+                        "ambient-berry-hover": "0 12px 40px rgba(111, 21, 47, 0.12)",
+                        "lift": "0 4px 12px rgba(142, 45, 69, 0.2)"
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background');
+            color: theme('colors.on-background');
+        }
+        
+        .input-berry {
+            border-color: rgba(136, 113, 116, 0.2); /* Muted outline */
+            transition: all 0.3s ease;
+        }
+        
+        .input-berry:focus {
+            border-color: theme('colors.coral');
+            box-shadow: 0 0 0 1px theme('colors.coral');
+            outline: none;
+        }
+        
+        .chip-active {
+            background-color: theme('colors.gold');
+            color: theme('colors.on-tertiary-fixed');
+            border-color: transparent;
+        }
+        
+        .card-ambient {
+            background-color: theme('colors.blush');
+            box-shadow: theme('boxShadow.ambient-berry');
+            border: none;
+        }
+        
+        .card-ambient-hover:hover {
+            box-shadow: theme('boxShadow.ambient-berry-hover');
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        /* Custom Checkbox */
+        .tactile-checkbox {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(136, 113, 116, 0.3);
+            border-radius: 4px;
+            background-color: white;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+        
+        .tactile-checkbox:checked {
+            background-color: theme('colors.primary-container');
+            border-color: theme('colors.primary-container');
+        }
+        
+        .tactile-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="min-h-screen pb-32">
+<!-- Sticky Header -->
+<header class="fixed top-0 w-full z-50 bg-background/90 dark:bg-background/90 backdrop-blur-md border-b border-outline-variant/30 shadow-sm px-gutter py-4">
+<div class="max-w-3xl mx-auto flex items-center justify-between">
+<button class="text-on-surface hover:text-primary transition-colors flex items-center justify-center p-2 rounded-full hover:bg-surface-variant/50">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex flex-col items-center">
+<span class="font-label-caps text-label-caps text-primary mb-1">Step 2 of 6</span>
+<div class="flex gap-1">
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<div class="w-2 h-2 rounded-full bg-primary"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+<div class="w-2 h-2 rounded-full bg-surface-variant"></div>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="font-display-lg-mobile text-headline-sm text-primary tracking-tighter">BV</div>
+<div class="font-label-md text-label-md text-on-surface-variant">
+<span class="font-bold text-on-surface">EN</span> | ID
+                </div>
+</div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="pt-24 px-gutter max-w-3xl mx-auto flex flex-col gap-xl pb-margin-mobile md:pb-margin-desktop">
+<!-- Section Header -->
+<section class="flex flex-col gap-2 mt-md">
+<h1 class="font-display-lg-mobile md:font-display-lg text-display-lg-mobile md:text-display-lg text-on-surface">Tell us about you</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant">Let's find your perfect match in a safe, curated space.</p>
+</section>
+<!-- Form Sections -->
+<div class="flex flex-col gap-lg">
+<!-- Identity -->
+<section class="flex flex-col gap-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Identity</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-sm">
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Full Name</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-input px-4 py-3 font-body-md text-body-md text-on-surface input-berry placeholder:text-outline/50" placeholder="e.g. Jane Doe" type="text"/>
+</div>
+<div class="flex flex-col gap-2">
+<div class="flex justify-between items-end">
+<label class="font-label-md text-label-md text-on-surface">Nick Name</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant opacity-70">shown on your profile</span>
+</div>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-input px-4 py-3 font-body-md text-body-md text-on-surface input-berry placeholder:text-outline/50" placeholder="e.g. Jane" type="text"/>
+</div>
+</div>
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">Date of Birth</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-input px-4 py-3 font-body-md text-body-md text-on-surface input-berry" type="date"/>
+</div>
+<div class="flex flex-col gap-2 mt-2">
+<label class="font-label-md text-label-md text-on-surface mb-2">Gender</label>
+<div class="grid grid-cols-2 gap-sm">
+<button class="flex flex-col items-center justify-center gap-2 p-md card-ambient card-ambient-hover rounded-card text-on-surface">
+<span class="material-symbols-outlined text-[32px] text-primary">female</span>
+<span class="font-label-md text-label-md">Woman</span>
+</button>
+<button class="flex flex-col items-center justify-center gap-2 p-md bg-surface-container-lowest border border-outline-variant/20 rounded-card hover:border-coral transition-colors text-on-surface">
+<span class="material-symbols-outlined text-[32px] text-on-surface-variant">male</span>
+<span class="font-label-md text-label-md">Man</span>
+</button>
+</div>
+</div>
+</section>
+<!-- Bio -->
+<section class="flex flex-col gap-2">
+<div class="flex justify-between items-end mb-1">
+<label class="font-headline-sm text-headline-sm text-on-surface">About yourself</label>
+<span class="font-label-sm text-label-sm text-primary">62 / 150 words</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant mb-2">Share a little about what makes you tick.</p>
+<textarea class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-xl px-4 py-3 font-body-md text-body-md text-on-surface input-berry resize-none placeholder:text-outline/50" rows="4">I am an architect with a passion for mid-century modern design. On weekends, I'm usually found trying out new espresso bars or sketching in the park.</textarea>
+</section>
+<!-- Interests -->
+<section class="flex flex-col gap-md">
+<div class="flex flex-col gap-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Interests</h2>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Select what you love <span class="opacity-70">(max 5)</span></p>
+</div>
+<div class="flex flex-wrap gap-3">
+<button class="px-4 py-2 rounded-full font-label-md text-label-md border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-variant/50 transition-colors">☕ Coffee</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md chip-active transition-colors shadow-sm">🍽️ Food Hunting</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-variant/50 transition-colors">✈️ Travel</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md chip-active transition-colors shadow-sm">🎨 Art &amp; Design</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-variant/50 transition-colors">🏃 Fitness</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-variant/50 transition-colors">📚 Reading</button>
+<button class="px-4 py-2 rounded-full font-label-md text-label-md border border-outline-variant/30 bg-surface-container-lowest text-on-surface hover:bg-surface-variant/50 transition-colors">🎬 Movies</button>
+</div>
+</section>
+<!-- Values (Bento style) -->
+<section class="flex flex-col gap-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Your Values</h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<div class="card-ambient rounded-card p-md flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">favorite</span>
+<h3 class="font-label-md text-label-md text-on-surface">Ideal Match</h3>
+</div>
+<textarea class="w-full bg-surface-bright/50 border-none rounded-input px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline/60 focus:ring-1 focus:ring-coral resize-none" placeholder="Someone who..." rows="2"></textarea>
+</div>
+<div class="card-ambient rounded-card p-md flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">flag</span>
+<h3 class="font-label-md text-label-md text-on-surface">Green Flag</h3>
+</div>
+<textarea class="w-full bg-surface-bright/50 border-none rounded-input px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline/60 focus:ring-1 focus:ring-coral resize-none" placeholder="I appreciate it when..." rows="2"></textarea>
+</div>
+<div class="card-ambient rounded-card p-md flex flex-col gap-3 md:col-span-2 bg-secondary-container/20">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-error">block</span>
+<h3 class="font-label-md text-label-md text-on-surface">Dealbreaker</h3>
+</div>
+<textarea class="w-full bg-surface-bright/50 border-none rounded-input px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline/60 focus:ring-1 focus:ring-coral resize-none" placeholder="I absolutely cannot stand..." rows="2"></textarea>
+</div>
+</div>
+</section>
+<!-- Photo Upload -->
+<section class="flex flex-col gap-md">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Photo</h2>
+<div class="border-2 border-dashed border-outline-variant rounded-card p-xl flex flex-col items-center justify-center text-center gap-4 bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-surface-variant/30 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[32px]">photo_camera</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-md text-label-md text-primary">Upload your favourite selfie</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant max-w-sm mx-auto">We turn this into a masked avatar — only our team sees your real photo, verified in person.</span>
+</div>
+</div>
+</section>
+<!-- Finalize -->
+<section class="flex flex-col gap-md mb-xl">
+<div class="flex flex-col gap-2">
+<label class="font-label-md text-label-md text-on-surface">WhatsApp Number</label>
+<input class="w-full bg-surface-container-lowest border border-outline-variant/20 rounded-input px-4 py-3 font-body-md text-body-md text-on-surface input-berry placeholder:text-outline/50" placeholder="+1 (555) 000-0000" type="tel"/>
+</div>
+<label class="flex items-start gap-4 mt-4 cursor-pointer group">
+<input class="tactile-checkbox mt-1 shrink-0" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface-variant group-hover:text-on-surface transition-colors">I confirm that all information provided is accurate and I agree to the <a class="text-primary underline" href="#">Terms of Service</a> &amp; <a class="text-primary underline" href="#">Privacy Policy</a>.</span>
+</label>
+</section>
+</div>
+</main>
+<!-- Sticky Footer Action -->
+<div class="fixed bottom-0 w-full z-40 bg-surface-bright border-t border-outline-variant/20 p-4 shadow-[0_-4px_20px_rgba(0,0,0,0.05)]">
+<div class="max-w-3xl mx-auto flex justify-end">
+<button class="w-full md:w-auto px-8 py-4 bg-primary-container text-on-primary rounded-lg font-label-md text-label-md hover:opacity-90 transition-all shadow-lift">
+                Create my profile
+            </button>
+</div>
+</div>
+</body></html>
