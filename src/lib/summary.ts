@@ -20,18 +20,19 @@ export interface SummaryResult {
 }
 
 export const SUMMARY_SYSTEM_PROMPT = [
-  "You are a master profile copywriter for an exclusive matchmaking event held at a luxury hotel skybar.",
-  "Write a warm, rich, vivid, and well-elaborated personality portrait for a participant's profile card.",
+  "You are an elite Indonesian profile copywriter for an exclusive matchmaking dinner event at Bona Ventura Skybar.",
+  "Evaluate all participant answers and write a warm, vivid, intriguing, and highly captivating personality portrait.",
   "",
   "CRITICAL RULES:",
-  "- Write an ELABORATED, complete portrait (~100-140 words). Provide enough detail and context so anyone reading their card gains a rich, clear picture of who they are, how they carry themselves, their passions, conversation style, and what they value in life and relationships.",
-  "- Combine their personality, top hobbies, favorite conversation topics, personal self-description, and green flags into seamless, captivating prose. Do NOT just list facts or quote them directly.",
-  "- Make them sound genuinely attractive: warm, articulate, grounded, and engaging. Safe, wholesome, and classy for a respectable audience.",
-  "- Write in third person using their nickname if provided.",
+  "- Introductory Hook: ALWAYS begin the summary with a personal intro using their nickname: 'Known to friends as [NickName]...' or 'Known as [NickName]...' in English, and 'Akrab disapa [NickName]...' or 'Biasa dipanggil [NickName]...' in Bahasa Indonesia.",
+  "- NO LITERAL TRANSLATION: Do NOT translate word-for-word from English to Indonesian. The Indonesian version MUST be composed NATIVELY in fluent, elegant, warm, and natural Bahasa Indonesia (luwes, alami, hangat, dan estetik). Avoid stiff, robotic translated jargon like 'melihat dunia melalui lensa' or 'menavigasi ruang sosial'. Use authentic Indonesian phrasing that flows naturally.",
+  "- Word Count Limit: STRICTLY between 70 and 90 words for English, and STRICTLY between 70 and 90 words for Bahasa Indonesia.",
+  "- Narrative Depth: Weave their personality, top hobbies, favorite conversation topics, personal self-description, and green flag qualities into a seamless, highly engaging third-person story.",
+  "- Tone: Make them sound genuinely intriguing, charming, articulate, and grounded. Wholesome, classy, and sophisticated for an exclusive dinner venue.",
   "",
-  "OUTPUT: produce TWO versions of equal depth:",
-  "- summaryEn: English, ~100-140 words, expressive and natural.",
-  "- summaryId: Bahasa Indonesia, ~100-140 kata, ditulis secara alami dan mengalir indah.",
+  "OUTPUT: produce TWO versions of equal intent:",
+  "- summaryEn: English, STRICTLY 70-90 words max.",
+  "- summaryId: Bahasa Indonesia, STRICTLY 70-90 kata max (harus alami, luwes, dan tidak kaku).",
   "- traitsEn: 3 short key tags (1-3 words each) in English.",
   "- traitsId: 3 short key tags (1-3 kata) in Bahasa Indonesia.",
   "",
@@ -42,7 +43,9 @@ function labelOf(list: { id: string; label: string }[], id: string): string {
   return list.find((o) => o.id === id)?.label ?? id;
 }
 
-export async function summarise(input: RegistrationInput): Promise<SummaryResult> {
+export async function summarise(
+  input: Omit<RegistrationInput, "photo">,
+): Promise<SummaryResult> {
   const apiKey = config.gemini.apiKey || config.kie.apiKey;
 
   const interestLabels = input.interests
@@ -56,21 +59,55 @@ export async function summarise(input: RegistrationInput): Promise<SummaryResult
     `Communication style: ${labelOf(COMMUNICATION_STYLES, input.communicationStyle)}`,
     `Relationship goal: ${labelOf(RELATIONSHIP_GOALS, input.relationshipGoal)}`,
     `Top interests: ${interestLabels.join(", ") || "(none)"}`,
-    `Loves to talk about: ${input.conversationTopics.join(", ") || "(none)"}${
-      input.conversationTopicsOther ? ` + ${input.conversationTopicsOther}` : ""
+    `Loves to talk about: ${input.conversationTopics.join(", ") || "(none)"}${input.conversationTopicsOther ? ` + ${input.conversationTopicsOther}` : ""
     }`,
-    `Their self-description: ${input.aboutYourself || "(none)"}`,
-    `Values they look for (green flags): ${input.greenFlag || "(none)"}`,
+    `Self description: ${input.aboutYourself || "(none)"}`,
+    `Green flags (values looked for): ${input.greenFlag || "(none)"}`,
     `Ideal match: ${input.idealMatch || "(none)"}`,
     `Dealbreakers: ${input.dealbreaker || "(none)"}`,
     "",
-    "Now write the complete, rich profile portrait in English AND Bahasa Indonesia.",
+    "Now write the AI profile portrait starting with the Nickname hook in English AND native fluent Bahasa Indonesia (70-90 words each).",
   ].join("\n");
 
-  // 1. Google Gemini API (if key starts with AIzaSy)
-  if (apiKey.startsWith("AIzaSy")) {
+  // 1. Kie.ai Gemini 3 Flash API (native kie.ai Gemini 3 Flash model)
+  const key = config.gemini.apiKey || config.kie.apiKey;
+  if (key) {
     try {
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`;
+      const endpoint = `${config.kie.baseUrl || "https://api.kie.ai"}/gemini/v1/models/gemini-3-flash-v1betamodels:streamGenerateContent`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${key}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          stream: false,
+          contents: [
+            {
+              role: "user",
+              parts: [{ text: `${SUMMARY_SYSTEM_PROMPT}\n\n${userPrompt}` }],
+            },
+          ],
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
+        if (text) {
+          console.log("[summary] kie.ai Gemini 3 Flash summarisation succeeded");
+          return parseSummary(text, input);
+        }
+      }
+    } catch (e) {
+      console.warn("[summary] kie.ai Gemini 3 Flash call failed:", e);
+    }
+  }
+
+  // 2. Official Google Generative Language API
+  if (key) {
+    try {
+      const geminiModel = config.gemini.model || "gemini-3-flash-v1beta";
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel}:generateContent?key=${key}`;
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -83,14 +120,49 @@ export async function summarise(input: RegistrationInput): Promise<SummaryResult
       if (res.ok) {
         const json = await res.json();
         const text = json?.candidates?.[0]?.content?.parts?.[0]?.text ?? "";
-        if (text) return parseSummary(text, input);
+        if (text) {
+          console.log("[summary] Google Gemini API summarisation succeeded");
+          return parseSummary(text, input);
+        }
       }
     } catch (e) {
-      console.warn("[summary] Gemini API call failed:", e);
+      console.warn("[summary] Google Gemini API call failed:", e);
     }
   }
 
-  // 2. OpenAI API (if key starts with sk-)
+  // 3. Fallback AI chat completion endpoint
+  if (config.kie.apiKey) {
+    try {
+      const endpoint = `${config.kie.baseUrl}/api/v1/chat/completions`;
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${config.kie.apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "deepseek-chat",
+          response_format: { type: "json_object" },
+          messages: [
+            { role: "system", content: SUMMARY_SYSTEM_PROMPT },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        const text = json?.choices?.[0]?.message?.content ?? "";
+        if (text) {
+          console.log("[summary] Fallback AI LLM summarisation succeeded");
+          return parseSummary(text, input);
+        }
+      }
+    } catch (e) {
+      console.warn("[summary] Fallback AI LLM call failed:", e);
+    }
+  }
+
+  // 3. OpenAI API (if key starts with sk-)
   if (apiKey.startsWith("sk-")) {
     try {
       const endpoint = "https://api.openai.com/v1/chat/completions";
@@ -119,20 +191,39 @@ export async function summarise(input: RegistrationInput): Promise<SummaryResult
     }
   }
 
-  // Dynamic tailored summary synthesis based on user's exact profile
+  // Fallback tailored synthesis
   return buildTailoredSummary(input);
 }
 
-function parseSummary(content: string, input: RegistrationInput): SummaryResult {
+function clampSummaryText(text: string, maxChars = 650): string {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxChars) return trimmed;
+  const truncated = trimmed.slice(0, maxChars);
+  const lastPeriod = truncated.lastIndexOf(".");
+  if (lastPeriod > 250) return truncated.slice(0, lastPeriod + 1);
+  const lastSpace = truncated.lastIndexOf(" ");
+  return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated) + "...";
+}
+
+function cleanJsonText(raw: string): string {
+  let cleaned = raw.trim();
+  if (cleaned.startsWith("```")) {
+    cleaned = cleaned.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "").trim();
+  }
+  return cleaned;
+}
+
+function parseSummary(content: string, input: Omit<RegistrationInput, "photo">): SummaryResult {
+  const jsonText = cleanJsonText(content);
   try {
-    const p = JSON.parse(content) as {
+    const p = JSON.parse(jsonText) as {
       summaryEn?: string;
       summaryId?: string;
       traitsEn?: string[];
       traitsId?: string[];
     };
-    const en = (p.summaryEn ?? "").trim();
-    const id = (p.summaryId ?? "").trim();
+    const en = clampSummaryText(p.summaryEn ?? "");
+    const id = clampSummaryText(p.summaryId ?? "");
     if (en || id) {
       return {
         summary: { en: en || id, id: id || en },
@@ -145,76 +236,45 @@ function parseSummary(content: string, input: RegistrationInput): SummaryResult 
   } catch {
     /* fall through */
   }
-  if (content.trim().length > 30 && !content.trim().startsWith("{")) {
-    return { summary: { en: content.trim().slice(0, 700), id: content.trim().slice(0, 700) }, traits: defaultTraits(input) };
+  if (jsonText.length > 30 && !jsonText.startsWith("{")) {
+    const c = clampSummaryText(jsonText);
+    return { summary: { en: c, id: c }, traits: defaultTraits(input) };
   }
   return buildTailoredSummary(input);
 }
 
-function cleanTraits(arr: unknown, input: RegistrationInput, lang: "en" | "id"): string[] {
+function cleanTraits(arr: unknown, input: Omit<RegistrationInput, "photo">, lang: "en" | "id"): string[] {
   if (!Array.isArray(arr)) return defaultTraits(input)[lang];
   const out = arr.filter((t): t is string => typeof t === "string" && t.trim().length > 0).slice(0, 3);
   return out.length ? out : defaultTraits(input)[lang];
 }
 
 /** Tailored AI summary synthesised specifically from participant inputs. */
-export function buildTailoredSummary(input: RegistrationInput): SummaryResult {
-  const name = input.nickName?.trim() || (input.gender === "female" ? "She" : "He");
+export function buildTailoredSummary(input: Omit<RegistrationInput, "photo">): SummaryResult {
+  const name = input.nickName?.trim() || "our guest";
   const pronoun = input.gender === "female" ? "she" : "he";
-  const posPronoun = input.gender === "female" ? "her" : "his";
 
   const interestList = input.interests
     .map((i) => INTERESTS.find((it) => it.id === i)?.label)
     .filter(Boolean) as string[];
-  const topInterests = interestList.length
-    ? interestList.join(", ")
-    : "exploring new ideas and creative pursuits";
+  const topInterests = interestList.length ? interestList.join(", ") : "exploring new pursuits";
 
   const commStyle = labelOf(COMMUNICATION_STYLES, input.communicationStyle).toLowerCase();
   const goal = labelOf(RELATIONSHIP_GOALS, input.relationshipGoal).toLowerCase();
   const personalityStr = labelOf(PERSONALITIES, input.personality).toLowerCase();
+  const topics = input.conversationTopics?.length ? input.conversationTopics.join(", ") : "life & passions";
+  const selfDesc = input.aboutYourself?.trim() ? `${input.aboutYourself.trim()}. ` : "";
 
-  const topics = input.conversationTopics?.length
-    ? input.conversationTopics.join(", ")
-    : "life stories, favorite places, and passion projects";
-  const aboutText = input.aboutYourself?.trim();
-  const greenFlagsText = input.greenFlag?.trim();
+  const enSummary = clampSummaryText(
+    `Known to friends as ${name}, ${pronoun} is an intriguing ${personalityStr} who deeply enjoys ${commStyle} conversations. Driven by a passion for ${topInterests}, ${name} loves diving into meaningful discussions about ${topics}. ${selfDesc}Seeking a ${goal}, ${pronoun} values authenticity, genuine warmth, and memorable encounters under the Skybar stars.`
+  );
 
-  // Construct detailed multi-sentence English summary
-  let enSummary = `${name} is an engaging ${personalityStr} who brings a warm, genuine presence to any room. ${pronoun.charAt(0).toUpperCase() + pronoun.slice(1)} naturally tends to ${commStyle}, making connections feel effortless and comfortable. Outside of daily routines, ${pronoun} is deeply passionate about ${topInterests}.`;
-
-  if (aboutText) {
-    // Sanitize first person to smooth third person or append gracefully
-    const cleanAbout = aboutText.replace(/^(I am|I'm|I love|I enjoy)/i, "").trim();
-    enSummary += ` Known for being ${cleanAbout.length > 5 ? cleanAbout : "enthusiastic and expressive"}, ${name} thrives on authentic interactions.`;
-  }
-
-  enSummary += ` Over a great meal, ${pronoun} loves diving into conversations about ${topics}.`;
-
-  if (greenFlagsText) {
-    enSummary += ` In a match, ${name} deeply values ${greenFlagsText}.`;
-  }
-
-  enSummary += ` Currently seeking a ${goal}, ${pronoun} looks forward to discovering shared interests and creating unforgettable memories under the Skybar stars.`;
-
-  // Construct detailed multi-sentence Bahasa Indonesia summary
   const isFemale = input.gender === "female";
-  const idPronoun = isFemale ? "Ia" : "Dia";
-  const idPronounLower = isFemale ? "ia" : "dia";
+  const idPronoun = isFemale ? "ia" : "dia";
 
-  let idSummary = `${name} adalah seorang ${personalityStr} yang menghadirkan suasana hangat dan menyenangkan. ${idPronoun} cenderung suka ${commStyle}, membuat setiap percakapan terasa alami dan nyaman. Di luar rutinitas harian, ${idPronounLower} sangat menyukai ${topInterests}.`;
-
-  if (aboutText) {
-    idSummary += ` Dikenal sebagai sosok yang berkarakter, ${name} menyukai interaksi yang tulus.`;
-  }
-
-  idSummary += ` Saat makan malam bersama, ${idPronounLower} senang berdiskusi tentang ${topics}.`;
-
-  if (greenFlagsText) {
-    idSummary += ` Dalam mencari pasangan, ${name} sangat mengutamakan ${greenFlagsText}.`;
-  }
-
-  idSummary += ` Dengan harapan menemukan ${goal}, ${idPronounLower} siap berbagi cerita dan momen berkesan di bawah langit Skybar.`;
+  const idSummary = clampSummaryText(
+    `Akrab disapa ${name}, ${idPronoun} adalah sosok ${personalityStr} yang menarik dan mengutamakan obrolan ${commStyle}. Memiliki ketertarikan mendalam pada ${topInterests}, ${name} sangat menikmati diskusi hangat seputar ${topics}. ${selfDesc}Mencari ${goal}, ${idPronoun} sangat menghargai keaslian, kehangatan yang tulus, serta momen berkesan di bawah indahnya langit Skybar.`
+  );
 
   return {
     summary: { en: enSummary, id: idSummary },
@@ -222,11 +282,11 @@ export function buildTailoredSummary(input: RegistrationInput): SummaryResult {
   };
 }
 
-export function mockSummary(input: RegistrationInput): SummaryResult {
+export function mockSummary(input: Omit<RegistrationInput, "photo">): SummaryResult {
   return buildTailoredSummary(input);
 }
 
-function defaultTraits(input: RegistrationInput): LocalizedList {
+function defaultTraits(input: Omit<RegistrationInput, "photo">): LocalizedList {
   const p = labelOf(PERSONALITIES, input.personality);
   const map: Record<string, Localized> = {
     introvert: { en: "Introvert", id: "Introvert" },

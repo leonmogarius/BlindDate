@@ -70,7 +70,7 @@ export async function POST(_request: Request, ctx: { params: Promise<{ id: strin
     const avatarExt = rasterExt(fetched.contentType, "jpg");
     const saved = await saveProfileAsset(id, `avatar.${avatarExt}`, fetched.buffer);
 
-    // Rebuild PDF with new avatar
+    // Rebuild PDF with new avatar & existing summary
     const pills = interestPills(record.input.interests);
     const pLabel = personalityLabel(record.input.personality);
 
@@ -85,8 +85,9 @@ export async function POST(_request: Request, ctx: { params: Promise<{ id: strin
     });
     const pdfSaved = await saveProfileAsset(id, "profile.pdf", pdf);
 
-    record.avatarPath = saved.urlPath;
-    record.pdfPath = pdfSaved.urlPath;
+    const v = Date.now();
+    record.avatarPath = `${saved.urlPath}?v=${v}`;
+    record.pdfPath = `${pdfSaved.urlPath}?v=${v}`;
     record.steps.avatar = "live";
     await writeRecord(record);
 

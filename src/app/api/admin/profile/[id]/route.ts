@@ -90,13 +90,40 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
         const buffer = Buffer.from(await photo.arrayBuffer());
         const originalPhotoPath = await saveOriginalPhoto(id, buffer, ext);
         record.originalPhotoPath = originalPhotoPath;
+
+        // Generate new avatar via Kie.ai Flux Kontext
+        const { publishTemp, unpublishTemp, fetchToBuffer, rasterExt } = await import("@/lib/storage");
+        const { generateAvatar } = await import("@/lib/kie");
+        const { config } = await import("@/lib/config");
+
+        const temp = await publishTemp(id, buffer, ext, config.publicBaseUrl);
+        try {
+          const { imageUrl } = await generateAvatar(temp.publicUrl);
+          const fetched = await fetchToBuffer(imageUrl);
+          const avatarExt = rasterExt(fetched.contentType, "jpg");
+          const saved = await saveProfileAsset(id, `avatar.${avatarExt}`, fetched.buffer);
+          record.avatarPath = saved.urlPath;
+          record.steps.avatar = "live";
+        } catch (err) {
+          console.error("[admin/edit] avatar generation failed:", err);
+        } finally {
+          await unpublishTemp(temp.absPath);
+        }
       }
 
       record.input.fullName = fullName;
       record.input.nickName = nickName;
       record.input.phone = phone;
     } else {
-      const body = (await request.json()) as Partial<ProfileRecord["input"]>;
+      let body: Partial<ProfileRecord["input"]> = {};
+      const rawText = await request.text();
+      if (rawText && rawText.trim().length > 0) {
+        try {
+          body = JSON.parse(rawText);
+        } catch {
+          /* ignore json parse error */
+        }
+      }
       if (body.fullName !== undefined) record.input.fullName = body.fullName;
       if (body.nickName !== undefined) record.input.nickName = body.nickName;
       if (body.phone !== undefined) {
@@ -105,6 +132,13 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
         record.input.phone = digits;
       }
     }
+
+    // Re-summarise via Kie.ai Gemini 3 Flash
+    const { summarise } = await import("@/lib/summary");
+    const summary = await summarise(record.input);
+    record.summary = summary.summary;
+    record.traits = summary.traits;
+    record.steps.summary = "live";
 
     // Rebuild PDF
     const pills = interestPills(record.input.interests);
@@ -129,7 +163,12 @@ export async function PUT(request: Request, ctx: { params: Promise<{ id: string 
       interests: pills,
     });
     const pdfSaved = await saveProfileAsset(id, "profile.pdf", pdf);
-    record.pdfPath = pdfSaved.urlPath;
+    const v = Date.now();
+    record.pdfPath = `${pdfSaved.urlPath}?v=${v}`;
+    if (record.avatarPath) {
+      const baseAvatar = record.avatarPath.split("?")[0];
+      record.avatarPath = `${baseAvatar}?v=${v}`;
+    }
 
     await writeRecord(record);
     return Response.json({ ok: true, record });

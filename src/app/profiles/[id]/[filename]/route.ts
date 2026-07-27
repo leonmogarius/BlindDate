@@ -16,7 +16,52 @@ export async function GET(
   const filePath = path.join(process.cwd(), "public", "profiles", safeId, safeFilename);
 
   try {
-    const fileBuffer = await fs.readFile(filePath);
+    let fileBuffer: Buffer;
+    try {
+      fileBuffer = await fs.readFile(filePath);
+    } catch (e) {
+      // If profile.pdf is requested but missing, attempt to rebuild it dynamically
+      if (safeFilename === "profile.pdf") {
+        const recordFile = path.join(process.cwd(), "private", "profiles", `${safeId}.json`);
+        const recordRaw = await fs.readFile(recordFile, "utf8").catch(() => null);
+        if (recordRaw) {
+          const record = JSON.parse(recordRaw);
+          const { buildProfilePdf } = await import("@/lib/pdf");
+          const { INTERESTS, PERSONALITIES } = await import("@/lib/formConfig");
+          
+          const pills = record.input.interests
+            .map((i: string) => INTERESTS.find((it) => it.id === i))
+            .filter(Boolean)
+            .map((i: { emoji?: string; label: string }) => ({ emoji: i.emoji ?? "•", label: i.label }));
+          const pLabel = PERSONALITIES.find((p) => p.id === record.input.personality)?.label ?? "";
+          
+          let avatarBuffer: Buffer | null = null;
+          try {
+            avatarBuffer = await fs.readFile(path.join(process.cwd(), "public", "profiles", safeId, "avatar.jpg"));
+          } catch {
+            /* ignore */
+          }
+
+          fileBuffer = await buildProfilePdf({
+            avatarBuffer,
+            nickName: record.input.nickName,
+            age: record.age,
+            gender: record.input.gender,
+            personality: pLabel,
+            summary: record.summary,
+            interests: pills,
+          });
+
+          await fs.mkdir(path.dirname(filePath), { recursive: true });
+          await fs.writeFile(filePath, fileBuffer).catch(() => {});
+        } else {
+          throw e;
+        }
+      } else {
+        throw e;
+      }
+    }
+
     const ext = path.extname(safeFilename).toLowerCase();
 
     let contentType = "application/octet-stream";
@@ -26,7 +71,7 @@ export async function GET(
     if (ext === ".webp") contentType = "image/webp";
     if (ext === ".svg") contentType = "image/svg+xml";
 
-    return new NextResponse(fileBuffer, {
+    return new NextResponse(new Uint8Array(fileBuffer), {
       status: 200,
       headers: {
         "Content-Type": contentType,

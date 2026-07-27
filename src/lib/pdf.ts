@@ -145,19 +145,25 @@ export async function buildProfilePdf(input: ProfilePdfInput): Promise<Buffer> {
   // ── Bilingual Personality Summary Card ──────────────────────────────────
   const cardX = M;
   const cardW = CONTENT_W;
-  const cardY = Math.max(y + 4, 340);
-  const innerPad = 22;
+  const cardY = Math.max(y + 4, 330);
+  const innerPad = 20;
 
-  // Measure content heights for exact card sizing
-  doc.font("Times-Roman").fontSize(10.5);
-  const enHeight = doc.heightOfString(input.summary.en, { width: cardW - innerPad * 2, align: "left" });
-  doc.font("Times-Italic").fontSize(10.5);
-  const idHeight = doc.heightOfString(input.summary.id, { width: cardW - innerPad * 2, align: "left" });
+  // Measure exact text heights including lineGap
+  doc.font("Times-Roman").fontSize(9.5);
+  const enHeight = doc.heightOfString(input.summary.en, {
+    width: cardW - innerPad * 2,
+    align: "left",
+    lineGap: 2,
+  });
 
-  const cardH = Math.min(
-    innerPad + 14 + enHeight + 18 + 1 + 18 + 14 + idHeight + innerPad,
-    PAGE.h - cardY - 70,
-  );
+  doc.font("Times-Italic").fontSize(9.5);
+  const idHeight = doc.heightOfString(input.summary.id, {
+    width: cardW - innerPad * 2,
+    align: "left",
+    lineGap: 2,
+  });
+
+  const cardH = innerPad + 12 + enHeight + 12 + 1 + 12 + 12 + idHeight + innerPad;
 
   doc.roundedRect(cardX, cardY, cardW, cardH, 10).fill(C.surfaceCard);
   doc.roundedRect(cardX, cardY, cardW, cardH, 10).strokeColor(C.line).lineWidth(1).stroke();
@@ -168,41 +174,39 @@ export async function buildProfilePdf(input: ProfilePdfInput): Promise<Buffer> {
     .fillColor(C.berry)
     .font("Helvetica-Bold")
     .fontSize(8)
-    .text("ABOUT PARTICIPANT", cardX + innerPad, cy, { align: "left", characterSpacing: 2 });
+    .text("ABOUT PARTICIPANT  (AI EVALUATED)", cardX + innerPad, cy, { align: "left", characterSpacing: 1.5 });
   cy += 14;
 
   doc
     .fillColor(C.ink)
     .font("Times-Roman")
-    .fontSize(10.5)
-    .lineGap(3)
+    .fontSize(9.5)
+    .lineGap(2)
     .text(input.summary.en, cardX + innerPad, cy, {
       width: cardW - innerPad * 2,
       align: "left",
-      height: enHeight + 5,
     });
-  cy += enHeight + 16;
+  cy += enHeight + 12;
 
   // Gold accent divider
   doc.rect(cardX + innerPad, cy, cardW - innerPad * 2, 0.8).fill(C.goldSoft);
-  cy += 14;
+  cy += 12;
 
   doc
     .fillColor(C.gold)
     .font("Helvetica-Bold")
     .fontSize(8)
-    .text("TENTANG PESERTA", cardX + innerPad, cy, { align: "left", characterSpacing: 2 });
+    .text("TENTANG PESERTA  (EVALUASI AI)", cardX + innerPad, cy, { align: "left", characterSpacing: 1.5 });
   cy += 14;
 
   doc
     .fillColor(C.inkSoft)
     .font("Times-Italic")
-    .fontSize(10.5)
-    .lineGap(3)
+    .fontSize(9.5)
+    .lineGap(2)
     .text(input.summary.id, cardX + innerPad, cy, {
       width: cardW - innerPad * 2,
       align: "left",
-      height: idHeight + 5,
     });
 
   // ── Footer ───────────────────────────────────────────────────────────────

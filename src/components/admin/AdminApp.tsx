@@ -223,6 +223,8 @@ function Detail({
   const [newPhoto, setNewPhoto] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const [sendingWhatsapp, setSendingWhatsapp] = useState(false);
+
   useEffect(() => {
     setNewFullName(i.fullName);
     setNewNickName(i.nickName);
@@ -273,13 +275,53 @@ function Detail({
     }
   };
 
+  const handleResummarise = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/admin/profile/${record.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const d = await res.json();
+      if (d.ok) {
+        alert("✨ Profile re-summarised with Kie.ai Gemini 3 Flash!");
+        onReload();
+      } else {
+        alert("Failed to resummarise: " + (d.error || "Unknown error"));
+      }
+    } catch (e) {
+      alert("Error resummarising profile: " + String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleResendWhatsapp = async () => {
+    setSendingWhatsapp(true);
+    try {
+      const res = await fetch(`/api/admin/profile/${record.id}/send-whatsapp`, { method: "POST" });
+      const d = await res.json();
+      if (d.ok) {
+        alert("📲 Profile PDF successfully sent to WhatsApp (" + record.input.phone + ")!");
+        onReload();
+      } else {
+        alert("Failed to send WhatsApp: " + (d.error || "Unknown error"));
+      }
+    } catch (e) {
+      alert("Error sending WhatsApp: " + String(e));
+    } finally {
+      setSendingWhatsapp(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
       {/* Top Admin Action Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold bg-gold/10 p-4">
         <div>
           <p className="font-semibold text-ink">Admin Quick Actions</p>
-          <p className="text-xs text-ink-muted">Regenerate Disney avatar, edit phone/details, or delete.</p>
+          <p className="text-xs text-ink-muted">Regenerate Disney avatar, resummarise via Gemini 3 Flash, send WhatsApp, edit details, or delete.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
@@ -288,6 +330,20 @@ function Detail({
             className="flex items-center gap-1.5 rounded-full bg-berry px-4 py-2 text-xs font-semibold text-cream hover:bg-berry-deep disabled:opacity-50"
           >
             {regenerating ? "🎨 Generating Avatar…" : "✨ Regenerate Disney Photo"}
+          </button>
+          <button
+            onClick={handleResummarise}
+            disabled={saving}
+            className="flex items-center gap-1.5 rounded-full bg-gold px-4 py-2 text-xs font-semibold text-ink hover:bg-gold-hover disabled:opacity-50"
+          >
+            {saving ? "⏳ Resummarising…" : "🧠 Resummarise (Gemini 3 Flash)"}
+          </button>
+          <button
+            onClick={handleResendWhatsapp}
+            disabled={sendingWhatsapp}
+            className="flex items-center gap-1.5 rounded-full bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
+          >
+            {sendingWhatsapp ? "📲 Sending WhatsApp…" : "📲 Resend WhatsApp"}
           </button>
           <button
             onClick={() => setEditing(!editing)}

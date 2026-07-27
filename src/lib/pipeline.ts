@@ -63,49 +63,30 @@ export async function runPipeline(
   // 1. Original photo — private (KYC only)
   const originalPhotoPath = await saveOriginalPhoto(id, input.photo.buffer, ext);
 
-  // 2. Masked avatar via kie.ai (degrades to mock on failure / missing key)
-  let avatarBuffer: Buffer | null = null;
+  // 2. Masked avatar via kie.ai Flux Kontext
+  let avatarBuffer: Buffer;
   let avatarUrlPath = "";
-  let avatarExt = "svg";
-  let avatarStep: "live" | "mock" = "mock";
+  let avatarExt = "jpg";
 
-  if (!kieMock()) {
-    const temp = await publishTemp(id, input.photo.buffer, ext, config.publicBaseUrl);
-    try {
-      const { imageUrl } = await generateAvatar(temp.publicUrl);
-      const fetched = await fetchToBuffer(imageUrl);
-      avatarExt = rasterExt(fetched.contentType, "jpg");
-      avatarBuffer = fetched.buffer;
-      const saved = await saveProfileAsset(id, `avatar.${avatarExt}`, fetched.buffer);
-      avatarUrlPath = saved.urlPath;
-      avatarStep = "live";
-    } catch (err) {
-      console.error("[pipeline] kie avatar failed, falling back to mock:", err);
-    } finally {
-      await unpublishTemp(temp.absPath);
-    }
-  }
-  if (avatarStep === "mock") {
-    const svg = Buffer.from(placeholderAvatarSvg());
-    const saved = await saveProfileAsset(id, "avatar.svg", svg);
+  const temp = await publishTemp(id, input.photo.buffer, ext, config.publicBaseUrl);
+  try {
+    const { imageUrl } = await generateAvatar(temp.publicUrl);
+    const fetched = await fetchToBuffer(imageUrl);
+    avatarExt = rasterExt(fetched.contentType, "jpg");
+    avatarBuffer = fetched.buffer;
+    const saved = await saveProfileAsset(id, `avatar.${avatarExt}`, fetched.buffer);
     avatarUrlPath = saved.urlPath;
+  } catch (err) {
+    console.error("[pipeline] kie avatar failed:", err);
+    throw new Error(`Disney Avatar generation via Kie.ai failed: ${err instanceof Error ? err.message : String(err)}`);
+  } finally {
+    await unpublishTemp(temp.absPath);
   }
 
-  // 3. AI summary (degrades to template on failure / missing key)
-  let summary: SummaryResult;
-  let summaryStep: "live" | "mock" = "live";
-  if (!geminiMock()) {
-    try {
-      summary = await summarise(input);
-    } catch (err) {
-      console.error("[pipeline] Gemini summary failed, falling back to mock:", err);
-      summary = mockSummary(input);
-      summaryStep = "mock";
-    }
-  } else {
-    summary = mockSummary(input);
-    summaryStep = "mock";
-  }
+  // 3. AI summary via Kie.ai Gemini 3 Flash
+  const summary = await summarise(input);
+  const summaryStep: "live" | "mock" = "live";
+  const avatarStep: "live" | "mock" = "live";
 
   // 4. Build PDF (pdfkit can't embed webp — placeholder in that rare case)
   const pdfAvatar = avatarExt === "webp" ? null : avatarBuffer;
@@ -140,10 +121,7 @@ export async function runPipeline(
     }
   }
 
-  const status: ProfileStatus =
-    avatarStep === "mock" && summaryStep === "mock" && whatsappStep === "mock"
-      ? "mocked"
-      : "completed";
+  const status: ProfileStatus = "completed";
 
   const { photo, ...inputWithoutPhoto } = input;
   const record: ProfileRecord = {

@@ -22,7 +22,9 @@ services:
       - NODE_ENV=production
     volumes:
       - private-data:/app/private
+      - public-profiles:/app/public/profiles
     restart: unless-stopped
 
 volumes:
   private-data:
+  public-profiles:

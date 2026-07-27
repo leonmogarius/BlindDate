@@ -92,7 +92,30 @@ export async function publishTemp(
   let publicUrl = `${publicBaseUrl}/tmp-uploads/${id}.${ext}`;
   const mimeType = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : `image/${ext}`;
 
-  // 1. Try Catbox.moe (direct fast CDN)
+  // 1. Try Litterbox (litterbox.catbox.moe - fast temporary CDN accessible by kie.ai)
+  try {
+    const formData = new FormData();
+    formData.append("reqtype", "fileupload");
+    formData.append("time", "1h");
+    const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
+    formData.append("fileToUpload", blob, `${id}.${ext}`);
+
+    const res = await fetch("https://litterbox.catbox.moe/resources/internals/api.php", {
+      method: "POST",
+      body: formData,
+    });
+    if (res.ok) {
+      const urlText = (await res.text()).trim();
+      if (urlText.startsWith("http")) {
+        console.log("[storage] Litterbox temp upload succeeded:", urlText);
+        return { absPath, publicUrl: urlText };
+      }
+    }
+  } catch (err) {
+    console.warn("[storage] litterbox upload failed, trying fallback:", err);
+  }
+
+  // 2. Try Catbox.moe
   try {
     const formData = new FormData();
     formData.append("reqtype", "fileupload");
@@ -128,6 +151,21 @@ export async function saveProfileAsset(
 ): Promise<{ absPath: string; urlPath: string }> {
   const dir = path.join(PUBLIC_PROFILES, id);
   await fs.mkdir(dir, { recursive: true });
+
+  // Clean up any old avatar files if saving a new avatar asset
+  if (name.startsWith("avatar.")) {
+    try {
+      const existing = await fs.readdir(dir);
+      for (const f of existing) {
+        if (f.startsWith("avatar.")) {
+          await fs.rm(path.join(dir, f), { force: true }).catch(() => {});
+        }
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
   const absPath = path.join(dir, name);
   await fs.writeFile(absPath, buffer);
   return { absPath, urlPath: `/profiles/${id}/${name}` };
