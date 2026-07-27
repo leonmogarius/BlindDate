@@ -5,27 +5,18 @@ import { config } from "./config";
  *
  * Docs (OpenAPI provided):
  *   POST {baseUrl}/api/v1/flux/kontext/generate
- *     body: { prompt, inputImage, aspectRatio, model, outputFormat,
- *             enableTranslation, promptUpsampling, safetyTolerance }
+ *     body: { prompt, inputImage, aspectRatio, model, outputFormat }
  *     resp: { code: 200, msg, data: { taskId } }
  *   GET  {baseUrl}/api/v1/flux/kontext/record-info?taskId=<id>
- *     resp: { code: 200, data: { successFlag, response: { resultImageUrl,
- *             originImageUrl }, errorMessage, errorCode } }
+ *     resp: { code: 200, data: { successFlag, response: { resultImageUrl }, errorMessage, errorCode } }
  *       successFlag: 0 GENERATING · 1 SUCCESS · 2 CREATE_TASK_FAILED · 3 GENERATE_FAILED
- *
- * `inputImage` MUST be a publicly reachable URL (see storage.publishTemp).
- * We request outputFormat "jpeg" so pdfkit can embed the result.
  */
 
 const GENERATE_PATH = "/api/v1/flux/kontext/generate";
 const RECORD_PATH = "/api/v1/flux/kontext/record-info";
 
 const AVATAR_PROMPT =
-  "Transform this person into a warm, friendly 3D Disney/Pixar-style animated " +
-  "character portrait. Keep their general hairstyle, build, and mood, but render " +
-  "fully stylised and non-photorealistic: soft cinematic lighting, smooth shading, " +
-  "head-and-shoulders composition, plain warm neutral background. The result should " +
-  "be a charming cartoon avatar that masks their true identity.";
+  "Transform this person into a warm 3D Disney Pixar cartoon character portrait";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,6 +40,22 @@ interface RecordResponse {
 export async function generateAvatar(
   photoUrl: string,
 ): Promise<{ imageUrl: string; taskId: string }> {
+  const primaryModel = config.kie.imageModel || "flux-kontext-max";
+  try {
+    return await requestAvatar(photoUrl, primaryModel);
+  } catch (err) {
+    if (primaryModel !== "flux-kontext-max") {
+      console.warn(`[kie] ${primaryModel} avatar failed (${err}), retrying with flux-kontext-max...`);
+      return await requestAvatar(photoUrl, "flux-kontext-max");
+    }
+    throw err;
+  }
+}
+
+async function requestAvatar(
+  photoUrl: string,
+  modelName: string,
+): Promise<{ imageUrl: string; taskId: string }> {
   const res = await fetch(`${config.kie.baseUrl}${GENERATE_PATH}`, {
     method: "POST",
     headers: {
@@ -59,25 +66,22 @@ export async function generateAvatar(
       prompt: AVATAR_PROMPT,
       inputImage: photoUrl,
       aspectRatio: "1:1",
-      model: config.kie.imageModel,
+      model: modelName,
       outputFormat: "jpeg",
-      enableTranslation: false,
-      promptUpsampling: false,
-      safetyTolerance: 2,
     }),
   });
 
   if (!res.ok) {
-    throw new Error(`kie generate failed (${res.status}): ${await res.text()}`);
+    throw new Error(`kie generate (${modelName}) failed (${res.status}): ${await res.text()}`);
   }
 
   const json = (await res.json()) as GenerateResponse;
   if (json.code !== 200) {
-    throw new Error(`kie generate rejected: ${json.msg ?? JSON.stringify(json)}`);
+    throw new Error(`kie generate (${modelName}) rejected: ${json.msg ?? JSON.stringify(json)}`);
   }
   const taskId = json.data?.taskId;
   if (!taskId) {
-    throw new Error(`kie generate returned no taskId: ${JSON.stringify(json)}`);
+    throw new Error(`kie generate (${modelName}) returned no taskId: ${JSON.stringify(json)}`);
   }
 
   const imageUrl = await pollForImage(taskId);

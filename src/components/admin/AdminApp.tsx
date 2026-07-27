@@ -45,39 +45,80 @@ export function AdminApp() {
   const [items, setItems] = useState<ListItem[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [record, setRecord] = useState<ProfileRecord | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  const loadProfiles = () => {
+    setLoading(true);
     fetch("/api/admin/profiles")
       .then((r) => r.json())
-      .then((d) => setItems(d.profiles ?? []));
+      .then((d) => {
+        setItems(d.profiles ?? []);
+        setLoading(false);
+      })
+      .catch(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadProfiles();
   }, []);
+
+  const loadRecord = (id: string) => {
+    fetch(`/api/admin/profile/${id}`)
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.ok) setRecord(d.record);
+      });
+  };
 
   useEffect(() => {
     if (!selectedId) return;
-    let cancelled = false;
-    fetch(`/api/admin/profile/${selectedId}`)
-      .then((r) => r.json())
-      .then((d) => {
-        if (!cancelled) setRecord(d.record ?? null);
-      });
-    return () => {
-      cancelled = true;
-    };
+    loadRecord(selectedId);
   }, [selectedId]);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Are you sure you want to permanently delete this profile and all its files?")) {
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/admin/profile/${id}`, { method: "DELETE" });
+      const d = await res.json();
+      if (d.ok) {
+        setSelectedId(null);
+        setRecord(null);
+        loadProfiles();
+      } else {
+        alert("Failed to delete: " + (d.error || "Unknown error"));
+      }
+    } catch (e) {
+      alert("Error deleting profile: " + String(e));
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <main className="min-h-screen bg-cream">
       <header className="sticky top-0 z-10 border-b border-line bg-surface/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
           <div>
-            <p className="font-display text-lg text-ink">Blind Date · Profiles</p>
+            <p className="font-display text-lg text-ink">Blind Date · Admin Control Panel</p>
             <p className="text-xs text-ink-muted">
               {items ? `${items.length} registration${items.length === 1 ? "" : "s"}` : "Loading…"}
             </p>
           </div>
-          <Link href="/" className="text-sm font-medium text-gold hover:text-gold-hover">
-            View site →
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={loadProfiles}
+              disabled={loading}
+              className="rounded-full border border-line px-3 py-1 text-xs font-medium text-ink hover:border-gold"
+            >
+              🔄 Refresh
+            </button>
+            <Link href="/" className="text-sm font-medium text-gold hover:text-gold-hover">
+              View site →
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -113,7 +154,7 @@ export function AdminApp() {
                   </span>
                   <span className="block truncate text-xs text-ink-muted">
                     {it.age ? `${it.age} · ` : ""}
-                    {lbl(it.gender)} · {lbl(it.ethnicity)}
+                    {lbl(it.gender)} · {it.phone}
                   </span>
                 </span>
                 <StepDot ok={it.steps.whatsapp === "live"} title="WhatsApp" />
@@ -126,12 +167,19 @@ export function AdminApp() {
         <section className="order-2">
           {!selectedId ? (
             <p className="rounded-xl border border-line bg-surface p-6 text-sm text-ink-soft">
-              Select a registration to view the full profile.
+              Select a registration to view details or perform admin actions.
             </p>
           ) : !record ? (
-            <p className="text-sm text-ink-muted">Loading…</p>
+            <p className="text-sm text-ink-muted">Loading profile details…</p>
           ) : (
-            <Detail record={record} />
+            <Detail
+              record={record}
+              onReload={() => {
+                loadRecord(selectedId);
+                loadProfiles();
+              }}
+              onDelete={() => handleDelete(selectedId)}
+            />
           )}
         </section>
       </div>
@@ -157,10 +205,166 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function Detail({ record }: { record: ProfileRecord }) {
+function Detail({
+  record,
+  onReload,
+  onDelete,
+}: {
+  record: ProfileRecord;
+  onReload: () => void;
+  onDelete: () => void;
+}) {
   const i = record.input;
+  const [regenerating, setRegenerating] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [newFullName, setNewFullName] = useState(i.fullName);
+  const [newNickName, setNewNickName] = useState(i.nickName);
+  const [newPhone, setNewPhone] = useState(i.phone);
+  const [newPhoto, setNewPhoto] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    setNewFullName(i.fullName);
+    setNewNickName(i.nickName);
+    setNewPhone(i.phone);
+    setNewPhoto(null);
+  }, [record]);
+
+  const handleRegeneratePhoto = async () => {
+    setRegenerating(true);
+    try {
+      const res = await fetch(`/api/admin/profile/${record.id}/regenerate`, { method: "POST" });
+      const d = await res.json();
+      if (d.ok) {
+        alert("✨ Disney cartoon avatar regenerated successfully!");
+        onReload();
+      } else {
+        alert("Failed to regenerate: " + (d.error || "Unknown error"));
+      }
+    } catch (e) {
+      alert("Error regenerating photo: " + String(e));
+    } finally {
+      setRegenerating(false);
+    }
+  };
+
+  const handleSaveEdit = async () => {
+    setSaving(true);
+    try {
+      const fd = new FormData();
+      fd.append("fullName", newFullName);
+      fd.append("nickName", newNickName);
+      fd.append("phone", newPhone);
+      if (newPhoto) fd.append("photo", newPhoto);
+
+      const res = await fetch(`/api/admin/profile/${record.id}`, { method: "PUT", body: fd });
+      const d = await res.json();
+      if (d.ok) {
+        alert("Profile details updated!");
+        setEditing(false);
+        onReload();
+      } else {
+        alert("Failed to update: " + (d.error || "Unknown error"));
+      }
+    } catch (e) {
+      alert("Error updating profile: " + String(e));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-5">
+      {/* Top Admin Action Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gold bg-gold/10 p-4">
+        <div>
+          <p className="font-semibold text-ink">Admin Quick Actions</p>
+          <p className="text-xs text-ink-muted">Regenerate Disney avatar, edit phone/details, or delete.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={handleRegeneratePhoto}
+            disabled={regenerating}
+            className="flex items-center gap-1.5 rounded-full bg-berry px-4 py-2 text-xs font-semibold text-cream hover:bg-berry-deep disabled:opacity-50"
+          >
+            {regenerating ? "🎨 Generating Avatar…" : "✨ Regenerate Disney Photo"}
+          </button>
+          <button
+            onClick={() => setEditing(!editing)}
+            className="rounded-full border border-line bg-surface px-4 py-2 text-xs font-semibold text-ink hover:border-gold"
+          >
+            {editing ? "Cancel Edit" : "✏️ Edit Info & Photo"}
+          </button>
+          <button
+            onClick={onDelete}
+            className="rounded-full bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+          >
+            🗑️ Delete Profile
+          </button>
+        </div>
+      </div>
+
+      {/* Inline Edit Form */}
+      {editing && (
+        <div className="space-y-4 rounded-2xl border border-gold bg-surface p-5 shadow-lg">
+          <h3 className="font-display text-lg text-ink">Edit Profile Info & Replace Photo</h3>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-semibold uppercase text-ink-muted">Full Name</label>
+              <input
+                type="text"
+                value={newFullName}
+                onChange={(e) => setNewFullName(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-line bg-cream px-3 py-2 text-sm text-ink outline-none focus:border-coral"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-ink-muted">Nick Name</label>
+              <input
+                type="text"
+                value={newNickName}
+                onChange={(e) => setNewNickName(e.target.value)}
+                className="mt-1 w-full rounded-xl border border-line bg-cream px-3 py-2 text-sm text-ink outline-none focus:border-coral"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-ink-muted">WhatsApp Phone Number</label>
+              <input
+                type="text"
+                value={newPhone}
+                onChange={(e) => setNewPhone(e.target.value)}
+                placeholder="08… or 62…"
+                className="mt-1 w-full rounded-xl border border-line bg-cream px-3 py-2 text-sm text-ink outline-none focus:border-coral"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase text-ink-muted">Replace Original Selfie Photo</label>
+              <input
+                type="file"
+                accept="image/*"
+                onChange={(e) => setNewPhoto(e.target.files?.[0] ?? null)}
+                className="mt-1 text-xs text-ink-muted"
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-3 pt-2">
+            <button
+              onClick={() => setEditing(false)}
+              className="rounded-full border border-line px-4 py-2 text-xs font-medium text-ink hover:border-gold"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleSaveEdit}
+              disabled={saving}
+              className="rounded-full bg-berry px-5 py-2 text-xs font-semibold text-cream hover:bg-berry-deep disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save Changes"}
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="rounded-2xl border border-line bg-surface p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -200,7 +404,7 @@ function Detail({ record }: { record: ProfileRecord }) {
       {/* Photos */}
       <div className="grid grid-cols-2 gap-4">
         <PhotoCard label="Real photo (KYC — private)" src={`/api/admin/photo/${record.id}`} />
-        <PhotoCard label="Public avatar (masked)" src={record.avatarPath} />
+        <PhotoCard label="Public avatar (masked Disney cartoon)" src={record.avatarPath} />
       </div>
 
       {/* Identity + matching */}

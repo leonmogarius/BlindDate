@@ -22,8 +22,8 @@ export const config = {
   kie: {
     apiKey: process.env.KIE_API_KEY ?? "",
     baseUrl: process.env.KIE_BASE_URL ?? "https://api.kie.ai",
-    /** Flux Kontext model: "flux-kontext-pro" (standard) | "flux-kontext-max" (higher quality). */
-    imageModel: process.env.KIE_IMAGE_MODEL ?? "flux-kontext-pro",
+    /** Flux Kontext model: "flux-kontext-max" (active stable model) | "flux-kontext-pro". */
+    imageModel: process.env.KIE_IMAGE_MODEL ?? "flux-kontext-max",
     forceMock: bool(process.env.KIE_MOCK),
   },
 
@@ -47,7 +47,7 @@ export const config = {
      * "/chat/send-media"; the common self-hosted v1.x build uses
      * "/message/send-media" (the default, which matches the 404 we saw).
      */
-    sendPath: process.env.EVOLUTION_SEND_PATH ?? "/message/send-media",
+    sendPath: process.env.EVOLUTION_SEND_PATH ?? "/message/sendMedia",
     forceMock: bool(process.env.EVOLUTION_MOCK),
   },
 };

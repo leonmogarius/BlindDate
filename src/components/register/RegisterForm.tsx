@@ -1368,17 +1368,23 @@ function StepPhoto({
           type="tel"
           inputMode="tel"
           autoComplete="tel"
-          placeholder="+62 …"
+          placeholder="08… atau +62…"
           value={state.phone}
-          onChange={(e) => onChange({ phone: e.target.value })}
+          onChange={(e) => {
+            let val = e.target.value;
+            if (val.startsWith("08")) {
+              val = "628" + val.slice(2);
+            }
+            onChange({ phone: val });
+          }}
           className={inputBase}
           aria-invalid={Boolean(errors.phone)}
           aria-describedby="phone-help"
         />
         <p id="phone-help" className="mt-2 text-sm text-ink-muted">
           {lang === "id"
-            ? "Profilmu akan dikirim ke sini — nomor ini tetap rahasia."
-            : "We'll send your profile here — this number stays private."}
+            ? "Profilmu akan dikirim ke sini — nomor ini tetap rahasia. (Dapat diisi awal 08 atau 62)"
+            : "We'll send your profile here — this number stays private. (Accepts 08 or 62 prefix)"}
         </p>
         <FieldError>{errors.phone}</FieldError>
       </div>
@@ -1456,10 +1462,10 @@ function LoadingState() {
       <p key={lineIndex} className="animate-fade-in mt-3 text-sm text-cream/70">
         {t(LOADING_LINES[lineIndex], lang)}
       </p>
-      <p className="mt-6 max-w-xs text-xs leading-relaxed text-cream/45">
+      <p className="mt-6 max-w-xs text-xs leading-relaxed text-cream/60">
         {lang === "id"
-          ? "Proses ini bisa memakan waktu sekitar satu menit — kami sedang menyamarkan fotomu, menulis deskripsimu, dan mengirimnya ke WhatsApp-mu."
-          : "This can take up to about a minute — we're masking your photo, writing your summary, and sending it to your WhatsApp."}
+          ? "Proses ini memakan waktu sekitar 30 detik. Kamu boleh tetap berada di sini atau menutup halaman ini — hasil profilmu akan otomatis terkirim langsung ke WhatsApp-mu! ✨"
+          : "This takes about 30 seconds. You can stay here or close this page anytime — your profile card will be automatically sent straight to your WhatsApp! ✨"}
       </p>
     </div>
   );
@@ -1617,6 +1623,23 @@ function SuccessState({
               {lang === "id" ? "Lihat / unduh profilkku" : "View / download my profile"}
             </Link>
           )}
+
+          <a
+            href={`https://wa.me/6285121071166?text=${encodeURIComponent(
+              lang === "id"
+                ? `Halo Admin Bona Ventura, saya kurang cocok dengan foto avatar kartun AI saya (Profile ID: ${preview.profileId}, Nama: ${preview.nickName}). Mohon bantu regenerasi foto kartun saya.`
+                : `Hello Bona Ventura Admin, I would like to request regenerating my AI cartoon avatar photo (Profile ID: ${preview.profileId}, Name: ${preview.nickName}).`,
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-6 py-3.5 text-xs font-semibold text-gold transition hover:bg-gold/20"
+          >
+            <SparkleIcon className="h-4 w-4" />
+            {lang === "id"
+              ? "Kurang cocok dengan foto kartunmu? Hubungi Admin untuk regenerasi"
+              : "Don't like your cartoon avatar? Contact Admin to regenerate"}
+          </a>
+
           <Link
             href="/"
             className="text-center text-sm font-medium text-cream/80 underline-offset-4 transition hover:text-cream hover:underline"

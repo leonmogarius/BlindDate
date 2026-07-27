@@ -24,15 +24,56 @@ export async function ensureDirs(): Promise<void> {
   ]);
 }
 
-/** Persist the original photo for manual KYC. Returns an internal-only path. */
+/** Persist the original photo for manual KYC. Removes any old photo files for this profile ID first. */
 export async function saveOriginalPhoto(
   id: string,
   buffer: Buffer,
   ext: string,
 ): Promise<string> {
+  try {
+    const existing = await fs.readdir(PRIVATE_UPLOADS);
+    for (const f of existing) {
+      if (f.startsWith(`${id}.`)) {
+        await fs.rm(path.join(PRIVATE_UPLOADS, f), { force: true }).catch(() => {});
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+
   const file = path.join(PRIVATE_UPLOADS, `${id}.${ext}`);
   await fs.writeFile(file, buffer);
   return `private/uploads/${id}.${ext}`;
+}
+
+/** Read the stored original photo buffer for a profile id (returns newest file if multiple exist). */
+export async function getOriginalPhotoBuffer(
+  id: string,
+): Promise<{ buffer: Buffer; ext: string } | null> {
+  try {
+    const files = await fs.readdir(PRIVATE_UPLOADS);
+    const matches = files.filter((f) => f.startsWith(`${id}.`));
+    if (matches.length === 0) return null;
+
+    let newestFile = matches[0];
+    if (matches.length > 1) {
+      let maxMtime = 0;
+      for (const m of matches) {
+        const stat = await fs.stat(path.join(PRIVATE_UPLOADS, m)).catch(() => null);
+        if (stat && stat.mtimeMs > maxMtime) {
+          maxMtime = stat.mtimeMs;
+          newestFile = m;
+        }
+      }
+    }
+
+    const absPath = path.join(PRIVATE_UPLOADS, newestFile);
+    const buffer = await fs.readFile(absPath);
+    const ext = path.extname(newestFile).slice(1) || "jpg";
+    return { buffer, ext };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -47,10 +88,32 @@ export async function publishTemp(
 ): Promise<{ absPath: string; publicUrl: string }> {
   const absPath = path.join(PUBLIC_TMP, `${id}.${ext}`);
   await fs.writeFile(absPath, buffer);
-  return {
-    absPath,
-    publicUrl: `${publicBaseUrl}/tmp-uploads/${id}.${ext}`,
-  };
+
+  let publicUrl = `${publicBaseUrl}/tmp-uploads/${id}.${ext}`;
+  const mimeType = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : `image/${ext}`;
+
+  // 1. Try Catbox.moe (direct fast CDN)
+  try {
+    const formData = new FormData();
+    formData.append("reqtype", "fileupload");
+    const blob = new Blob([new Uint8Array(buffer)], { type: mimeType });
+    formData.append("fileToUpload", blob, `${id}.${ext}`);
+
+    const res = await fetch("https://catbox.moe/user/api.php", {
+      method: "POST",
+      body: formData,
+    });
+    if (res.ok) {
+      const urlText = (await res.text()).trim();
+      if (urlText.startsWith("http")) {
+        return { absPath, publicUrl: urlText };
+      }
+    }
+  } catch (err) {
+    console.warn("[storage] catbox.moe upload failed, fallback to local publicUrl:", err);
+  }
+
+  return { absPath, publicUrl };
 }
 
 export async function unpublishTemp(absPath: string): Promise<void> {
@@ -111,3 +174,26 @@ export function rasterExt(contentType: string, fallback = "jpg"): string {
   if (contentType.includes("webp")) return "webp";
   return fallback;
 }
+
+/** Delete all files associated with a profile (private upload, JSON record, public asset folder). */
+export async function deleteProfile(id: string): Promise<void> {
+  const profileDir = path.join(PUBLIC_PROFILES, id);
+  const recordFile = path.join(PRIVATE_PROFILES, `${id}.json`);
+
+  await fs.rm(profileDir, { recursive: true, force: true }).catch(() => {});
+  await fs.rm(recordFile, { force: true }).catch(() => {});
+
+  try {
+    const files = await fs.readdir(PRIVATE_UPLOADS);
+    for (const f of files) {
+      if (f.startsWith(`${id}.`)) {
+        await fs.rm(path.join(PRIVATE_UPLOADS, f), { force: true }).catch(() => {});
+      }
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+
+

@@ -66,7 +66,12 @@ export async function POST(request: Request) {
   const idealMatch = String(form.get("idealMatch") ?? "").trim();
   const dealbreaker = String(form.get("dealbreaker") ?? "").trim();
   const aboutYourself = String(form.get("aboutYourself") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").trim();
+  let phoneRaw = String(form.get("phone") ?? "").trim();
+  let digits = phoneRaw.replace(/[^\d]/g, "");
+  if (digits.startsWith("0")) {
+    digits = "62" + digits.slice(1);
+  }
+  const phone = digits;
   const photo = form.get("photo");
   const consentRaw = String(form.get("consent") ?? "").toLowerCase();
   const consent = consentRaw === "true" || consentRaw === "on" || consentRaw === "1";
@@ -74,8 +79,8 @@ export async function POST(request: Request) {
   // ── Validation ────────────────────────────────────────────────────────────
   if (!consent) return fail(400, "Please agree to the privacy & consent statement to continue.");
   if (!fullName) return fail(400, "Please enter your full name.");
-  if (phone.replace(/[^\d]/g, "").length < 8)
-    return fail(400, "Please enter a valid WhatsApp number (with country code).");
+  if (phone.length < 8)
+    return fail(400, "Please enter a valid WhatsApp number.");
 
   const age = ageFromDob(dob);
   if (Number.isNaN(age)) return fail(400, "Please enter a valid date of birth.");
